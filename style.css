@@ -13,3 +13,15 @@
 @media (orientation: portrait) and (max-height: 700px) {
   .meter svg { max-height: 16dvh; }
 }
+
+/* Reserve the pump-down hint's space when the next instruction is shorter. */
+#coach.guided { min-height: calc(3lh + 20px); }
+@media (max-width:750px) and (orientation:portrait) {
+  #coach.guided { min-height: calc(3lh + 12px); }
+}
+@media (orientation:landscape) and (max-height:550px) {
+  #coach.guided { min-height: calc(2lh + 6px); }
+}
+.pedals button, .pedals button * { -webkit-user-select:none; user-select:none; }
+.pedals button:active { transform:none; }
+.pedals button[aria-pressed="true"] { transform:translateY(1px); }

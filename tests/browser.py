@@ -65,12 +65,25 @@ async def exam(browser, url, kind):
 
 async def checks(browser,url):
     for width,height in [(375,667),(390,844),(360,740),(844,390),(667,375),(768,1024),(1440,900)]:
-        p=await browser.new_page(viewport=dict(width=width,height=height))
+        p=await browser.new_page(viewport=dict(width=width,height=height),has_touch=True)
         await p.goto(url)
         await p.locator('#chock').click()
         bounds=await p.locator('#finish').bounding_box()
         assert bounds['y']+bounds['height']<=height,(width,height,bounds)
         assert await p.evaluate('document.documentElement.scrollWidth<=innerWidth')
+        pedal=p.locator('#brake')
+        before=await pedal.bounding_box()
+        for _ in range(5):
+            await pedal.tap()
+        assert 'Start the engine' in await p.locator('#coach').inner_text()
+        after=await pedal.bounding_box()
+        assert abs(before['y']-after['y'])<1,(width,height,before,after)
+        await p.locator('#start').tap()
+        gas=p.locator('#gas')
+        await gas.tap()
+        assert await gas.get_attribute('aria-pressed')=='false'
+        assert await p.locator('#rpm').inner_text()=='650 RPM'
+        assert await gas.evaluate("b=>getComputedStyle(b).userSelect==='none'")
         await p.close()
     ctx=await browser.new_context()
     p=await ctx.new_page()

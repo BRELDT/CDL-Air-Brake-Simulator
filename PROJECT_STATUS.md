@@ -23,3 +23,9 @@ Live checks exercised Learn, Practice, Exam, class switching, the controls, defe
 ## Physical iPhone acceptance
 
 Still to be tested on hardware: Safari and Home Screen installation, actual speaker output, two fingers on the real screen, rotation and interruption during a hold, and a cold launch in Airplane Mode. See [README](README.md) for installation and controls.
+
+## Mobile feedback update — December 7, 2026
+
+Reserved space for changing Learn instructions to keep the service pedal in place at governor cut-in. The accelerator now handles pointer release at the window, suppresses iOS text selection, and uses pedal state for its pressed position. The powered low-air warning gives a quieter 0.35-second tone at onset. Its lamp remains active while the low-air condition persists. Cache version v1.0.3.
+
+Browser regression checks cover pedal position at the instruction change and return to idle after an accelerator tap across seven viewport sizes. Physical iPhone confirmation is still pending.

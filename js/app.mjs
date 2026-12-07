@@ -49,6 +49,7 @@ function render(){
   $('practice').hidden=mode!=='Practice';
   const [target,hint]=mode==='Learn'?guide(s):['',''];
   if(target!==highlight){if(highlight)$(highlight).classList.remove('target');if(target)$(target).classList.add('target');highlight=target}
+  $('coach').classList.toggle('guided',mode==='Learn');
   setText($('coach'),mode==='Exam'?'':message||hint);
   setText($('eventReading'),eventReading);
   soundState();
@@ -129,9 +130,23 @@ document.addEventListener('keydown',unlock,{capture:true});
 $('sound').onclick=()=>{sound=!sound;render()};
 function pedal(id,down){if(id==='brake')s.pedal(down);else s.gas=down}
 for(const id of ['brake','gas']){
-  $(id).onpointerdown=e=>{e.preventDefault();if(owners.has(id))return;owners.set(id,e.pointerId);$(id).setPointerCapture(e.pointerId);act(()=>pedal(id,true))};
-  $(id).onpointerup=e=>{if(owners.get(id)!==e.pointerId)return;owners.delete(id);act(()=>pedal(id,false))};
+  const control=$(id);
+  control.onpointerdown=e=>{
+    e.preventDefault();
+    if(owners.has(id))return;
+    control.setPointerCapture(e.pointerId);
+    owners.set(id,e.pointerId);
+    act(()=>pedal(id,true));
+  };
 }
+window.addEventListener('pointerup',e=>{
+  for(const [id,owner] of owners){
+    if(owner===e.pointerId){
+      owners.delete(id);
+      act(()=>pedal(id,false));
+    }
+  }
+},true);
 function interrupted(){
   // Discard any unseen interval before evaluating a pending deadline.
   last=performance.now();
