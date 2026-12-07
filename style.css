@@ -2,3 +2,14 @@
 @media(max-width:750px) and (orientation:portrait){main{padding:10px}.brand svg{width:34px}nav{gap:4px;margin:8px 0}.modes{margin:0}.modes button,nav>button{font-size:12px;padding:5px 7px;min-height:34px}.desk{grid-template-columns:1fr;gap:7px}.panel,.instruments{padding:9px 12px;border-radius:12px}.panel{gap:6px}.panel h2{display:none}.meter svg{max-height:clamp(88px,20dvh,172px)}.instrumentFoot{padding-top:5px}.valves button{min-height:54px}.knob{width:28px;height:28px}.pedals button{min-height:48px;display:flex;justify-content:center}.pedals i{width:26px;height:18px}#coach{padding:6px 9px;margin-bottom:6px;font-size:13px}.switches>div{display:flex;align-items:center;gap:5px}footer{margin-top:7px}footer button{flex:1;font-size:14px}#practice{min-height:30px;padding:2px;font-size:13px}#keys button{min-height:34px}}
 @media(orientation:landscape) and (max-height:550px){main{padding:6px 12px}header{float:left;margin-right:12px}.brand svg{width:28px}.brand small,#help{display:none}h1{font-size:18px}nav{margin:0 0 6px;gap:4px}nav button{font-size:12px;padding:4px;min-height:29px}#coach{clear:both;padding:3px 9px;margin-bottom:4px;font-size:12px}.desk{gap:7px}.panel,.instruments{padding:7px 10px}.panel{gap:4px}.panel h2{display:none}.meter svg{max-height:clamp(84px,33dvh,145px)}.instrumentFoot{padding-top:3px}.switches>div{display:flex;align-items:center;gap:3px}.valves button,.pedals button{min-height:41px}.knob{width:25px;height:25px}.pedals button{display:flex;justify-content:center}.switches button,.instrumentFoot button{min-height:30px;padding:3px 7px}footer{margin-top:4px}footer button{min-height:32px;padding:4px 10px}#practice{clear:both;min-height:25px;margin:0;font-size:12px;padding:1px}}
 #eventReading{font:11px monospace;color:#d5e9dc;max-width:86px} @media(max-width:380px){#eventReading{max-width:44px}.instrumentFoot{gap:4px}}
+
+@media (orientation: portrait) and (max-width: 400px) {
+  nav { column-gap: 3px; }
+  nav > button, .modes button { padding-inline: 4px; }
+  .switches > div { display: block; }
+  #keys button { padding: 3px 8px; }
+  .pedals button { font-size: 14px; padding-inline: 5px; }
+}
+@media (orientation: portrait) and (max-height: 700px) {
+  .meter svg { max-height: 16dvh; }
+}
