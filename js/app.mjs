@@ -2,6 +2,8 @@ import {Simulator} from './engine.mjs';
 import {gauge} from './gauge.mjs';
 import {vehicle as v} from './config.mjs';
 import {titles,standard,statements,score,guide,observation} from './training.mjs';
+import {CabAudio} from './audio.mjs';
+const audio=new CabAudio();
 const $=id=>document.getElementById(id);
 const d=$('dialog'),content=$('content');
 const gauges=[gauge($('primary'),'Primary'),gauge($('secondary'),'Secondary')];
@@ -118,14 +120,46 @@ $('help').onclick=()=>{
   add('p','Independent educational simulator. Actual manufacturer specifications and official examination requirements govern real-world testing.');
   const link=add('a','Virginia DMV · modernized manual, page 11-3');link.href='https://www.dmv.virginia.gov/sites/default/files/forms/dmv60a.pdf#page=140';link.target='_blank';link.rel='noopener';
 };
-function audioEvent(){}
-function soundState(){}
+function audioEvent(name){if(sound&&!document.hidden)audio.effect(name)}
+function soundState(){const enabled=sound&&!document.hidden&&!finished;audio.state(enabled&&s.engine,s.gas,enabled&&s.warning)}
+function unlock(){if(sound)audio.unlock()}
+document.addEventListener('pointerdown',unlock,{capture:true});
+document.addEventListener('keydown',unlock,{capture:true});
 $('sound').onclick=()=>{sound=!sound;render()};
 function pedal(id,down){if(id==='brake')s.pedal(down);else s.gas=down}
 for(const id of ['brake','gas']){
   $(id).onpointerdown=e=>{e.preventDefault();if(owners.has(id))return;owners.set(id,e.pointerId);$(id).setPointerCapture(e.pointerId);act(()=>pedal(id,true))};
   $(id).onpointerup=e=>{if(owners.get(id)!==e.pointerId)return;owners.delete(id);act(()=>pedal(id,false))};
 }
+function interrupted(){
+  // Discard any unseen interval before evaluating a pending deadline.
+  last=performance.now();
+  owners.clear();s.interrupt();render();
+}
+for(const id of ['brake','gas']){
+  const control=$(id);
+  control.oncontextmenu=e=>e.preventDefault();
+  for(const event of ['lostpointercapture','pointercancel'])control.addEventListener(event,e=>{
+    if(owners.get(id)===e.pointerId)interrupted();
+  });
+  control.onkeydown=e=>{
+    if(![' ','Enter'].includes(e.key))return;
+    e.preventDefault();
+    if(!owners.has(id)){owners.set(id,'keyboard');act(()=>pedal(id,true))}
+  };
+}
+document.addEventListener('keyup',e=>{
+  if(![' ','Enter'].includes(e.key))return;
+  for(const [id,owner] of owners)if(owner==='keyboard'){owners.delete(id);act(()=>pedal(id,false))}
+});
+document.addEventListener('keydown',e=>{
+  if(e.key.toLowerCase()==='t'&&!e.repeat&&!d.open)act(()=>s.startTimer());
+});
+window.addEventListener('blur',interrupted);
+window.addEventListener('pagehide',interrupted);
+window.addEventListener('orientationchange',interrupted);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)interrupted();else last=performance.now()});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
 let previous=0;
 function frame(now){if(now-previous>=45){sync();render();previous=now}requestAnimationFrame(frame)}
 render();requestAnimationFrame(frame);
