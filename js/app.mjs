@@ -57,7 +57,7 @@ const instrumentNote=document.createElement('span');
 instrumentNote.id='eventReading';$('warning').after(instrumentNote);
 function act(fn){sync();active=true;message='';fn();render()}
 function reset(type=s.type,section=0){
-  owners.clear();s=new Simulator(type,section);active=false;finished=false;last=performance.now();message='';eventReading='';$('practice').value=section;render();
+  $('close').hidden=false;owners.clear();s=new Simulator(type,section);active=false;finished=false;last=performance.now();message='';eventReading='';$('practice').value=section;render();
 }
 function confirmReset(){return !active||finished||confirm('Reset this session and discard its current measurements?')}
 function show(title){
@@ -85,6 +85,7 @@ $('explain').onclick=()=>{
 };
 function results(){
   sync();s.interrupt();finished=true;render();const result=score(s);
+  $('close').hidden=true;
   show((s.section?'Section practice':'Training test')+' · '+(result.pass?'PASS':'FAIL'));
   add('p','Virginia requires all four parts to be performed and explained. This independent result also evaluates the instructor’s full-tank pump-down and timer procedure.');
   for(const part of result.parts){
@@ -100,7 +101,7 @@ function results(){
 }
 $('finish').onclick=results;
 $('close').onclick=()=>d.close();
-d.onclose=()=>{if(finished)results()};
+d.addEventListener('cancel',e=>{if(finished)e.preventDefault()});
 $('restart').onclick=()=>{if(confirmReset())reset(s.type,s.section)};
 $('vehicle').onclick=()=>{if(confirmReset())reset(s.type==='A'?'B':'A',s.section)};
 document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{
@@ -160,6 +161,9 @@ window.addEventListener('pagehide',interrupted);
 window.addEventListener('orientationchange',interrupted);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)interrupted();else last=performance.now()});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
+// A secondary finger does not reliably synthesize a click on mobile browsers.
+$('timer').onpointerdown=e=>{e.preventDefault();act(()=>s.startTimer())};
+$('timer').onclick=e=>{if(e.detail===0)act(()=>s.startTimer())};
 let previous=0;
 function frame(now){if(now-previous>=45){sync();render();previous=now}requestAnimationFrame(frame)}
 render();requestAnimationFrame(frame);

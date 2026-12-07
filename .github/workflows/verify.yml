@@ -1,0 +1,26 @@
+name: Simulator verification
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '*.html'
+      - '*.css'
+      - '*.js'
+      - '*.webmanifest'
+      - 'js/**'
+      - 'tests/**'
+      - 'icons/**'
+      - '.github/workflows/verify.yml'
+permissions:
+  contents: read
+jobs:
+  simulation-and-browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - run: node --test tests/*.test.mjs
+      - run: python -m pip install playwright==1.56.0
+      - run: python tests/browser.py
+        env:
+          CHROMIUM: /usr/bin/google-chrome
